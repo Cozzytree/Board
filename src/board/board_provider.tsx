@@ -43,6 +43,7 @@ import CloudShape from "./shapes/paths/cloud_shape";
 import { BoardContext } from "./board-context";
 import type { HocuspocusProvider } from "@hocuspocus/provider";
 import { TooltipProvider } from "@/components/ui/tooltip.tsx";
+import { PortalContainerProvider } from "@/components/ui/portal-container";
 import { useBoardEngine } from "./hooks/useBoardEngine.ts";
 import { db } from "./db.ts";
 const RemoteStateManager = React.lazy(() => import("./remote_state_manager.tsx"));
@@ -71,6 +72,77 @@ const THEME_COLORS = {
   dark: { foreground: "#cccccc", background: "#181818" },
   light: { foreground: "#202020", background: "#efefef" },
 } as const;
+
+const BOARD_UI_THEME_TOKENS: Record<"dark" | "light", React.CSSProperties> = {
+  light: {
+    "--radius": "0.6rem",
+    "--background": "oklch(1 0 0)",
+    "--foreground": "oklch(0.141 0.005 285.823)",
+    "--card": "oklch(1 0 0)",
+    "--card-foreground": "oklch(0.141 0.005 285.823)",
+    "--popover": "oklch(1 0 0)",
+    "--popover-foreground": "oklch(0.141 0.005 285.823)",
+    "--primary": "oklch(0.21 0.006 285.885)",
+    "--primary-foreground": "oklch(0.985 0 0)",
+    "--secondary": "oklch(0.967 0.001 286.375)",
+    "--secondary-foreground": "oklch(0.21 0.006 285.885)",
+    "--muted": "oklch(0.967 0.001 286.375)",
+    "--muted-foreground": "oklch(0.552 0.016 285.938)",
+    "--accent": "oklch(0.967 0.001 286.375)",
+    "--accent-foreground": "oklch(0.21 0.006 285.885)",
+    "--destructive": "oklch(0.577 0.245 27.325)",
+    "--border": "oklch(0.92 0.004 286.32)",
+    "--input": "oklch(0.92 0.004 286.32)",
+    "--ring": "oklch(0.705 0.015 286.067)",
+    "--chart-1": "oklch(0.646 0.222 41.116)",
+    "--chart-2": "oklch(0.6 0.118 184.704)",
+    "--chart-3": "oklch(0.398 0.07 227.392)",
+    "--chart-4": "oklch(0.828 0.189 84.429)",
+    "--chart-5": "oklch(0.769 0.188 70.08)",
+    "--sidebar": "oklch(0.985 0 0)",
+    "--sidebar-foreground": "oklch(0.141 0.005 285.823)",
+    "--sidebar-primary": "oklch(0.21 0.006 285.885)",
+    "--sidebar-primary-foreground": "oklch(0.985 0 0)",
+    "--sidebar-accent": "oklch(0.967 0.001 286.375)",
+    "--sidebar-accent-foreground": "oklch(0.21 0.006 285.885)",
+    "--sidebar-border": "oklch(0.92 0.004 286.32)",
+    "--sidebar-ring": "oklch(0.705 0.015 286.067)",
+  } as React.CSSProperties,
+  dark: {
+    "--radius": "0.6rem",
+    "--background": "oklch(0.141 0.005 285.823)",
+    "--foreground": "oklch(0.985 0 0)",
+    "--card": "oklch(0.21 0.006 285.885)",
+    "--card-foreground": "oklch(0.985 0 0)",
+    "--popover": "oklch(0.21 0.006 285.885)",
+    "--popover-foreground": "oklch(0.985 0 0)",
+    "--primary": "oklch(0.7 0.3 260)",
+    "--primary-foreground": "oklch(0.21 0.006 285.885)",
+    "--secondary": "oklch(0.274 0.006 286.033)",
+    "--secondary-foreground": "oklch(0.985 0 0)",
+    "--muted": "oklch(0.274 0.006 286.033)",
+    "--muted-foreground": "oklch(0.705 0.015 286.067)",
+    "--accent": "oklch(0.274 0.006 286.033)",
+    "--accent-foreground": "oklch(0.985 0 0)",
+    "--destructive": "oklch(0.704 0.191 22.216)",
+    "--border": "oklch(1 0 0 / 10%)",
+    "--input": "oklch(1 0 0 / 15%)",
+    "--ring": "oklch(0.552 0.016 285.938)",
+    "--chart-1": "oklch(0.488 0.243 264.376)",
+    "--chart-2": "oklch(0.696 0.17 162.48)",
+    "--chart-3": "oklch(0.769 0.188 70.08)",
+    "--chart-4": "oklch(0.627 0.265 303.9)",
+    "--chart-5": "oklch(0.645 0.246 16.439)",
+    "--sidebar": "oklch(0.21 0.006 285.885)",
+    "--sidebar-foreground": "oklch(0.985 0 0)",
+    "--sidebar-primary": "oklch(0.488 0.243 264.376)",
+    "--sidebar-primary-foreground": "oklch(0.985 0 0)",
+    "--sidebar-accent": "oklch(0.274 0.006 286.033)",
+    "--sidebar-accent-foreground": "oklch(0.985 0 0)",
+    "--sidebar-border": "oklch(1 0 0 / 10%)",
+    "--sidebar-ring": "oklch(0.552 0.016 285.938)",
+  } as React.CSSProperties,
+};
 
 const getResolvedTheme = (value: Theme): "dark" | "light" => {
   if (value === "system") {
@@ -150,6 +222,8 @@ const BoardProvider = ({
   }) => void;
 }) => {
   const [boardTheme, setBoardTheme] = React.useState<Theme>(theme || "dark");
+  const [portalContainer, setPortalContainer] = React.useState<HTMLDivElement | null>(null);
+  const previousThemeProp = React.useRef(theme);
   const [background, setBackground] = React.useState(() =>
     readStoredColor(BG_KEY) || THEME_COLORS[getResolvedTheme(theme || "dark")].background,
   );
@@ -261,8 +335,17 @@ const BoardProvider = ({
   }, []);
 
   React.useEffect(() => {
-    if (theme && theme !== boardTheme) handleThemeChange(theme);
-  }, [theme, boardTheme, handleThemeChange]);
+    if (previousThemeProp.current === theme) return;
+    previousThemeProp.current = theme;
+    if (!theme) return;
+
+    const nextColors = THEME_COLORS[getResolvedTheme(theme)];
+    setBoardTheme(theme);
+    setForeground(nextColors.foreground);
+    setBackground(nextColors.background);
+    persistColor(FG_KEY, nextColors.foreground);
+    persistColor(BG_KEY, nextColors.background);
+  }, [theme]);
 
   React.useEffect(() => {
     if (boardTheme !== "system" || typeof window === "undefined") return;
@@ -975,8 +1058,21 @@ const BoardProvider = ({
   }, []);
 
   return (
-    <TooltipProvider>
-      <ContextMenu>
+    <div
+      ref={setPortalContainer}
+      className="board-theme-scope"
+      style={{
+        ...BOARD_UI_THEME_TOKENS[getResolvedTheme(boardTheme)],
+        color: "var(--foreground)",
+        colorScheme: getResolvedTheme(boardTheme),
+        position: "relative",
+        width: "100%",
+        height: "100%",
+      }}
+    >
+      <PortalContainerProvider container={portalContainer}>
+        <TooltipProvider>
+          <ContextMenu>
         <BoardContext.Provider
           value={{
             snapGrid,
@@ -1116,8 +1212,10 @@ const BoardProvider = ({
             <span>{isCanvasLocked ? "Unlock" : "Lock"}</span>
           </ContextMenuItem>
         </ContextMenuContent>
-      </ContextMenu >
-    </TooltipProvider>
+          </ContextMenu>
+        </TooltipProvider>
+      </PortalContainerProvider>
+    </div>
   );
 };
 

@@ -27,7 +27,7 @@ export const Route = createFileRoute("/local")({
 });
 
 function LocalBoardPage() {
-  const { theme, setTheme } = useTheme();
+  const { theme } = useTheme();
   const [width, setWidth] = React.useState(window.innerWidth);
   const [height, setHeight] = React.useState(window.innerHeight);
   const handleWindow = React.useCallback(() => {
@@ -44,10 +44,6 @@ function LocalBoardPage() {
     <Suspense fallback={null}>
       <div className="w-full h-full">
         <BoardProvider
-          onThemeChange={(t) => {
-            if (t.theme)
-              setTheme(t.theme);
-          }}
           theme={theme} width={width} height={height}>
           <BoardUI />
         </BoardProvider>

@@ -68,48 +68,48 @@ export function StatsForNerds({ className }: ClassProps) {
    }
 
    return (
-      <div className={cn("shadow-xl border rounded-lg p-3 md:p-4 w-42 md:w-64 pointer-events-auto", className)}>
+      <div className={cn("shadow-xl border border-border bg-card text-card-foreground rounded-lg p-3 md:p-4 w-42 md:w-64 pointer-events-auto", className)}>
          <div className="flex justify-between items-center mb-3 md:mb-4">
-            <h3 className="text-xs md:text-sm font-semibold text-gray-800 dark:text-gray-200">Stats for nerds</h3>
-            <button onClick={() => setStat(false)} className="text-gray-500 hover:text-gray-700 p-1 rounded-md hover:bg-gray-100 transition-colors">
+            <h3 className="text-xs md:text-sm font-semibold text-foreground">Stats for nerds</h3>
+            <button onClick={() => setStat(false)} className="text-muted-foreground hover:text-foreground p-1 rounded-md hover:bg-muted transition-colors">
                <X size={14} />
             </button>
          </div>
 
-         <div className="space-y-1 md:space-y-2 text-[10px] md:text-xs font-mono text-gray-600 dark:text-gray-400">
+         <div className="space-y-1 md:space-y-2 text-[10px] md:text-xs font-mono text-muted-foreground">
             <div className="flex justify-between">
                <span>Elements:</span>
-               <span className="font-medium text-gray-900 dark:text-gray-100">{totalShapes}</span>
+               <span className="font-medium text-foreground">{totalShapes}</span>
             </div>
             <div className="flex justify-between">
                <span>Selected:</span>
-               <span className="font-medium text-gray-900 dark:text-gray-100">{selectedCount}</span>
+               <span className="font-medium text-foreground">{selectedCount}</span>
             </div>
             <div className="flex justify-between">
                <span>Zoom:</span>
-               <span className="font-medium text-gray-900 dark:text-gray-100">{Math.round(zoom)}%</span>
+               <span className="font-medium text-foreground">{Math.round(zoom)}%</span>
             </div>
             <div className="flex justify-between">
                <span>Offset X:</span>
-               <span className="font-medium text-gray-900 dark:text-gray-100">{Math.round(offset[0])}</span>
+               <span className="font-medium text-foreground">{Math.round(offset[0])}</span>
             </div>
             <div className="flex justify-between">
                <span>Offset Y:</span>
-               <span className="font-medium text-gray-900 dark:text-gray-100">{Math.round(offset[1])}</span>
+               <span className="font-medium text-foreground">{Math.round(offset[1])}</span>
             </div>
-            <div className="flex justify-between border-t border-gray-100 dark:border-[#313244] mt-2 pt-2">
+            <div className="flex justify-between border-t border-border mt-2 pt-2">
                <span>Scene Size:</span>
-               <span className="font-medium text-gray-900 dark:text-gray-100">{sceneSizeKb} KB</span>
+               <span className="font-medium text-foreground">{sceneSizeKb} KB</span>
             </div>
             {activeShape && activeShape.type !== "selection" && (
                <>
-                  <div className="flex justify-between mt-2 pt-2 border-t border-gray-100 dark:border-[#313244]">
+                  <div className="flex justify-between mt-2 pt-2 border-t border-border">
                      <span>Width:</span>
-                     <span className="font-medium text-gray-900 dark:text-gray-100">{Math.round(activeShape.width)}</span>
+                     <span className="font-medium text-foreground">{Math.round(activeShape.width)}</span>
                   </div>
                   <div className="flex justify-between">
                      <span>Height:</span>
-                     <span className="font-medium text-gray-900 dark:text-gray-100">{Math.round(activeShape.height)}</span>
+                     <span className="font-medium text-foreground">{Math.round(activeShape.height)}</span>
                   </div>
                </>
             )}

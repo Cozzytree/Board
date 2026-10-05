@@ -46,7 +46,7 @@ export const Route = createFileRoute("/pages/$pageId")({
 function PageCanvas() {
   const { pageId } = Route.useParams();
   const { page, shapes } = Route.useLoaderData();
-  const { theme, setTheme } = useTheme();
+  const { theme } = useTheme();
   const containerRef = React.useRef<HTMLDivElement>(null);
   const [isLoading, setIsLoading] = React.useState(true);
   const boardRef = React.useRef<Board | null>(null);
@@ -144,10 +144,6 @@ function PageCanvas() {
           height={height}
           onBoardReady={handleBoardReady}
           skipLocalStorage
-          onThemeChange={(t) => {
-            if (t.theme)
-              setTheme(t.theme);
-          }}
         >
           <PageContent title={page?.title} />
         </BoardProvider>

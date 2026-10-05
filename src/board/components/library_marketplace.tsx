@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Download, Store, Loader2, Check } from "lucide-react";
 import { saveLibraryItems, type SavedLibraryItem } from "../utils/library_db";
 import type { LibraryItem } from "../types";
+import { useBoard } from "../board-context";
 
 type ExcalidrawLibraryDef = {
     id: string;
@@ -20,6 +21,8 @@ type Res = {
 }
 
 export function LibraryMarketplace({ onInstalled }: { onInstalled: () => void }) {
+    const { theme } = useBoard();
+    const isDarkTheme = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
     const [libraries, setLibraries] = useState<ExcalidrawLibraryDef[]>([]);
     const [installingId, setInstallingId] = useState<string | null>(null);
     const [installedIds, setInstalledIds] = useState<Set<string>>(new Set());
@@ -79,7 +82,8 @@ export function LibraryMarketplace({ onInstalled }: { onInstalled: () => void })
                                     <img
                                         src={`https://raw.githubusercontent.com/excalidraw/excalidraw-libraries/main/libraries/${lib.preview}`}
                                         alt={lib.name}
-                                        className="max-w-full max-h-full object-contain filter dark:invert"
+                                        className="max-w-full max-h-full object-contain"
+                                        style={{ filter: isDarkTheme ? "invert(1)" : undefined }}
                                         loading="lazy"
                                     />
                                 </div>
