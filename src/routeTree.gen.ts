@@ -13,6 +13,7 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as PagesRouteImport } from './routes/pages'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as LocalRouteImport } from './routes/local'
+import { Route as LibRouteImport } from './routes/lib'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PagesIndexRouteImport } from './routes/pages/index'
 import { Route as SessionsSessionKeyRouteImport } from './routes/sessions/$sessionKey'
@@ -37,6 +38,11 @@ const LoginRoute = LoginRouteImport.update({
 const LocalRoute = LocalRouteImport.update({
   id: '/local',
   path: '/local',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LibRoute = LibRouteImport.update({
+  id: '/lib',
+  path: '/lib',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -67,6 +73,7 @@ const PagesPageIdRoute = PagesPageIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/lib': typeof LibRoute
   '/local': typeof LocalRoute
   '/login': typeof LoginRoute
   '/pages': typeof PagesRouteWithChildren
@@ -78,6 +85,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/lib': typeof LibRoute
   '/local': typeof LocalRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
@@ -89,6 +97,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/lib': typeof LibRoute
   '/local': typeof LocalRoute
   '/login': typeof LoginRoute
   '/pages': typeof PagesRouteWithChildren
@@ -102,6 +111,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/lib'
     | '/local'
     | '/login'
     | '/pages'
@@ -113,6 +123,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/lib'
     | '/local'
     | '/login'
     | '/signup'
@@ -123,6 +134,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/lib'
     | '/local'
     | '/login'
     | '/pages'
@@ -135,6 +147,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  LibRoute: typeof LibRoute
   LocalRoute: typeof LocalRoute
   LoginRoute: typeof LoginRoute
   PagesRoute: typeof PagesRouteWithChildren
@@ -171,6 +184,13 @@ declare module '@tanstack/react-router' {
       path: '/local'
       fullPath: '/local'
       preLoaderRoute: typeof LocalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lib': {
+      id: '/lib'
+      path: '/lib'
+      fullPath: '/lib'
+      preLoaderRoute: typeof LibRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -225,6 +245,7 @@ const PagesRouteWithChildren = PagesRoute._addFileChildren(PagesRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LibRoute: LibRoute,
   LocalRoute: LocalRoute,
   LoginRoute: LoginRoute,
   PagesRoute: PagesRouteWithChildren,
