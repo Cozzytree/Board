@@ -1,0 +1,21 @@
+{
+  "name": "board-core",
+  "version": "0.1.0",
+  "description": "Framework-free canvas board engine",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/types/lib.core.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/lib.core.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "vite build --config ../../vite.core.config.ts && tsc -p ../../tsconfig.core.json && node ../../scripts/fix-core-declarations.mjs",
+    "prepack": "npm run build"
+  }
+}

@@ -32,7 +32,16 @@ type ResizeShapeProps = {
   index?: number; // for lines
 } | null;
 
+type state =
+  | { type: "resizing", shape: Shape, initial: Box, direction: resizeDirection }
+  | { type: "rotating", shape: Shape, rotationCenter: Pointer, startAngle: number }
+  | { type: "selecting" }
+  | { type: "dragging", shape: Shape }
+  | { type: "idle" }
+  | { type: "input", id: string, shape: Shape };
+
 class SelectionTool implements ToolInterface {
+  private selectionState: state = { type: "idle" };
   private isInput: boolean = false;
   // private snapLines: Shape[];
   private hoveredShape: Shape | null = null;
@@ -143,6 +152,182 @@ class SelectionTool implements ToolInterface {
     }
   }
 
+  pointerDownWithState({ e, p }: ToolEventData, callback?: (e: EventData) => void) {
+    if (this.isTouchGesture) return;
+    this._board.renderClickEffect(p);
+
+    const isTouch = ('touches' in e) || (('pointerType' in e) && (e as any).pointerType === 'touch');
+    const hitPadding = this.getResizeHitPadding(isTouch);
+    const IsMultipleTouch = "touches" in e && e.touches?.length > 1;
+    const currentActive = this._board.getActiveShapes();
+
+    switch (this.selectionState.type) {
+      case "input": {
+        const el = document.getElementById(this.selectionState.id);
+        if (el) {
+          const textarea = el.querySelector("textarea") || (el.tagName === "TEXTAREA" ? el : null) as HTMLTextAreaElement | null;
+          if (textarea) {
+            const value = textarea.value;
+            // const originalOpacity = this.selectionState.shape.opacity;
+            this.selectionState.shape.setSilent({ text: value, opacity: 1 });
+            // Try to restore opacity if it was hidden, though commitAndClose in tryStartTextEdit handles this.
+            // We will just force commit here.
+            this.selectionState.shape.set("text", value);
+          };
+          try {
+            el.remove();
+            this.selectionState = { type: "idle" };
+            this._board.render();
+          } catch (e) { }
+        } else {
+          this.selectionState = { type: "idle" };
+        };
+        break;
+      };
+      case "dragging": {
+        break;
+      };
+      case "idle": {
+        if (this.subMode !== "free" || IsMultipleTouch || currentActive === null) {
+          this.selectionState = { type: "idle" }; break;
+        };
+        if (currentActive.type === "selection" && currentActive instanceof ActiveSelection) {
+          callback?.({ e: { x: p.x, y: p.y, target: [currentActive] } });
+          if (currentActive.isRotating && currentActive.isRotating(p)) {
+            const dx = p.x - this.rotationCenter.x;
+            const dy = p.y - this.rotationCenter.y;
+            this.selectionState = {
+              type: "rotating",
+              rotationCenter: {
+                x: currentActive.left + currentActive.width / 2,
+                y: currentActive.top + currentActive.height / 2,
+              },
+              shape: currentActive,
+              startAngle: Math.atan2(dy, dx) - currentActive.rotate,
+            };
+            this._board.setCursor("grabbing");
+          };
+          break;
+        };
+        const resize = currentActive.IsResizable(p);
+        if (resize !== null) {
+          callback?.({ e: { x: p.x, y: p.y, target: [currentActive] } });
+          this.selectionState = {
+            direction: resize,
+            type: "resizing",
+            initial: new Box({
+              x1: currentActive.left,
+              y1: currentActive.top,
+              x2: currentActive.left + currentActive.width,
+              y2: currentActive.top + currentActive.height,
+            }),
+            shape: currentActive,
+          };
+          if (currentActive instanceof ActiveSelection) {
+            currentActive.shapes.forEach((s) => {
+              // insert this to undo
+              if (s.s instanceof Path || s.s instanceof Line) {
+                s.s.lastPoints = s.s.points.map((p) => {
+                  return { x: p.x, y: p.y };
+                });
+              }
+              this.mouseDowmShapeState.push(s.s.toObject());
+              s.oldProps = new Box({
+                x1: s.s.left,
+                y1: s.s.top,
+                x2: s.s.left + s.s.width,
+                y2: s.s.top + s.s.height,
+              });
+              s.originalFlipX = s.s.flipX;
+              s.originalFlipY = s.s.flipY;
+              if (s.s instanceof Group) {
+                s.childOldProps = s.s.shapes.map(({ s: child }) => new Box({
+                  x1: child.left,
+                  y1: child.top,
+                  x2: child.left + child.width,
+                  y2: child.top + child.height,
+                }));
+              };
+            });
+          };
+          currentActive.mousedown({ e: { point: { x: p.x, y: p.y } } });
+          break;
+        };
+
+        if (currentActive.IsDraggable(p)) {
+          callback?.({ e: { target: [currentActive], x: p.x, y: p.y } });
+          this.selectionState = {
+            type: "dragging",
+            shape: currentActive
+          };
+        } else {
+          // remove the selection if not resizable or draggable
+          if (this._board.shapeStore.removeById(currentActive.ID())) {
+            this._board.shapeStore.setLastInserted = null;
+          }
+          this._board.render();
+        };
+
+        const rs = currentActive.IsResizable(p, hitPadding)
+        if (rs) {
+          callback?.({ e: { x: p.x, y: p.y, target: [currentActive] } });
+          this.selectionState = {
+            direction: rs,
+            type: "resizing",
+            initial: new Box({
+              x1: currentActive.left,
+              y1: currentActive.top,
+              x2: currentActive.left + currentActive.width,
+              y2: currentActive.top + currentActive.height,
+            }),
+            shape: currentActive,
+          }
+
+          if (currentActive instanceof Group) {
+            currentActive.shapes.forEach((child) => {
+              if (child.s instanceof Path || child.s instanceof Line) {
+                child.s.lastPoints = child.s.points.map((p) => ({ x: p.x, y: p.y }));
+              };
+              child.oldProps = new Box({
+                x1: child.s.left,
+                y1: child.s.top,
+                x2: child.s.left + child.s.width,
+                y2: child.s.top + child.s.height,
+              });
+            });
+          };
+        } else if (currentActive.IsDraggable(p)) {
+          this.selectionState = {
+            type: "input",
+            id: crypto.randomUUID(),
+            shape: currentActive,
+          };
+        } else if (currentActive.isRotating && currentActive.isRotating(p)) {
+          callback?.({ e: { x: p.x, y: p.y, target: [currentActive] } });
+          const dx = p.x - this.rotationCenter.x;
+          const dy = p.y - this.rotationCenter.y;
+          this.selectionState = {
+            type: "rotating",
+            rotationCenter: {
+              x: currentActive.left + currentActive.width / 2,
+              y: currentActive.top + currentActive.height / 2,
+            },
+            shape: currentActive,
+            startAngle: Math.atan2(dy, dx) - currentActive.rotate,
+          }
+          this._board.setCursor("grabbing");
+        };
+        break;
+      };
+      case "resizing": {
+        break;
+      };
+      case "selecting": {
+        break;
+      };
+    }
+  }
+
   pointerDown({ e, p }: ToolEventData, callback?: (e: EventData) => void): void {
     if (this.isTouchGesture) return;
     this._board.renderClickEffect(p);
@@ -179,7 +364,7 @@ class SelectionTool implements ToolInterface {
     this.mouseDowmShapeState = [];
     this.isTextEditale = false;
 
-    const IsMultipleTouch =  "touches" in e && e.touches?.length > 1;
+    const IsMultipleTouch = "touches" in e && e.touches?.length > 1;
 
     if (this.subMode === "free" && !IsMultipleTouch) {
       // altkey for duplicate
@@ -335,7 +520,7 @@ class SelectionTool implements ToolInterface {
             currentActive.shapes.forEach((child) => {
               if (child.s instanceof Path || child.s instanceof Line) {
                 child.s.lastPoints = child.s.points.map((p) => ({ x: p.x, y: p.y }));
-              }
+              };
               child.oldProps = new Box({
                 x1: child.s.left,
                 y1: child.s.top,

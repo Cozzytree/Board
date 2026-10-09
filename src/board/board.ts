@@ -312,7 +312,7 @@ class Board implements BoardInterface {
     this.handlePointerDown = this.onmousedown.bind(this);
     this.handlePointerMove = this.onmousemove.bind(this);
     this.handlePointerUp = this.onmouseup.bind(this);
-    this.handleWheel = this.onWheel.bind(this);
+    this.handleWheel = this.onWheelSmooth.bind(this);
     this.handleDoubleClick = this.ondoubleclick.bind(this);
     this.handleTouchStart = this.ontouchstart.bind(this);
 
@@ -1032,7 +1032,6 @@ class Board implements BoardInterface {
   private onWheel(e: WheelEvent | Event) {
     const target = e.target as HTMLElement;
 
-
     if (this.isLocked) return;
     // Calculate cursor position in original CSS pixels relative to top-left of canvas
     const rawX = (e as WheelEvent).offsetX;
@@ -1062,7 +1061,7 @@ class Board implements BoardInterface {
     this.onScroll(this.view);
   }
 
-  private onWheelSmooth(e: WheelEvent) {
+  private onWheelSmooth(e: WheelEvent | Event) {
     const target = e.target as HTMLElement;
     if (target.tagName !== "CANVAS") return;
 
@@ -1073,21 +1072,22 @@ class Board implements BoardInterface {
       this.targetView.scl = this.view.scl;
     }
 
-    if (!e.ctrlKey) {
+    const wheelevent = e as WheelEvent
+    if (!wheelevent.ctrlKey) {
       // Smooth Pan
-      this.targetView.y = e.deltaY > 0 ? this.targetView.y - 80 : this.targetView.y + 80;
+      this.targetView.y = wheelevent.deltaY > 0 ? this.targetView.y - 80 : this.targetView.y + 80;
     } else {
       e.preventDefault();
       // Calculate zoom factor
-      const dscl = e.deltaY > 0 ? 8 / 10 : 10 / 8;
+      const dscl = wheelevent.deltaY > 0 ? 8 / 10 : 10 / 8;
 
       if (this.targetView.scl * dscl < 0.1 || this.targetView.scl * dscl > 5) {
         return;
       }
 
       // Update TARGET view (zoom towards cursor)
-      this.targetView.x = e.x + dscl * (this.targetView.x - e.x);
-      this.targetView.y = e.y + dscl * (this.targetView.y - e.y);
+      this.targetView.x = wheelevent.x + dscl * (this.targetView.x - wheelevent.x);
+      this.targetView.y = wheelevent.y + dscl * (this.targetView.y - wheelevent.y);
       this.targetView.scl *= dscl;
     }
 

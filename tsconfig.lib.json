@@ -11,6 +11,14 @@
     "noUnusedParameters": false,
     "noUncheckedSideEffectImports": false
   },
-  "include": ["src/lib.ts", "src/vite-env.d.ts", "src/board/**/*", "src/components/**/*", "src/hooks/**/*", "src/lib/**/*"],
+  "include": [
+    "src/lib.ts",
+    "src/vite-env.d.ts",
+    "src/board/**/*",
+    "src/components/**/*",
+    "src/hooks/**/*",
+    "src/lib/utils.ts",
+    "src/lib/shape-loader.ts"
+  ],
   "exclude": ["src/lib/auth-client.ts"]
 }

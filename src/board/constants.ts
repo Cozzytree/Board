@@ -1,6 +1,8 @@
-import { ArrowRightIcon, BoxIcon, CircleIcon, DiamondIcon, EraserIcon, GrabIcon, Hexagon, ImageIcon, MessageSquare, MinusIcon, MousePointer, PencilIcon, PentagonIcon, PlusIcon, SplineIcon, Star, TriangleIcon, TypeOutlineIcon, VectorSquareIcon, type LucideIcon } from "lucide-react";
+import { ArrowRightIcon, BoxIcon, CircleIcon, DiamondIcon, EraserIcon, GrabIcon, Hexagon, ImageIcon, MessageSquare, MinusIcon, MousePointer, PencilIcon, PentagonIcon, PlusIcon, SplineIcon, Star, TriangleIcon, TypeOutlineIcon, VectorSquareIcon } from "lucide-react";
 import type { CustomShapeDef, modes, submodes } from "./types";
 import Pointer from "./utils/point";
+
+type IconComponent = (...args: any[]) => any;
 
 const CURSOR_COLORS = [
   "#f43f5e",
@@ -63,8 +65,8 @@ const pathShapesPoints = {
 
 const MODES: (customShapes: CustomShapeDef[]) => {
   mode: modes;
-  I: LucideIcon | string;
-  subMode: { sm: submodes; I: LucideIcon | string }[];
+  I: IconComponent | string;
+  subMode: { sm: submodes; I: IconComponent | string }[];
 }[] = (customShapes) => [
   {
     mode: "cursor",

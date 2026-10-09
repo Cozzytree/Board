@@ -1,5 +1,3 @@
-import "../assets/index.css";
-
 import type Board from "../board";
 import Text from "../shapes/text";
 import type { ToolEventData, ToolInterface } from "../types";

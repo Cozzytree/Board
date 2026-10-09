@@ -1,13 +1,19 @@
 import type { ShapeInterface } from "../types";
 import type { ActiveSeletionProps } from "./active_selection";
 
-class ShapeStoreArr<T extends ShapeInterface & ActiveSeletionProps> {
+class ShapeStoreArr<T extends ShapeInterface & ActiveSeletionProps> implements Iterable<T> {
    shapes: T[];
    declare private _zCounter: number;
    declare private lastInserted: T | null;
 
    constructor() {
       this.shapes = []
+   }
+
+   *[Symbol.iterator](): Iterator<T> {
+     for (const item of this.shapes) {
+       yield item;
+     }
    }
 
    clear() {
