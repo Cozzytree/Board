@@ -35,7 +35,7 @@ class PlainLine extends Line {
         this.points[1] = { x: mid.x, y: mid.y };
       }
     }
-    return shape;
+    return [];
   }
 
   connectionEvent({ c, s }: connectionEventData): boolean {
@@ -191,16 +191,6 @@ class PlainLine extends Line {
     const uy = dy / length;
     const angle = Math.atan2(dy, dx);
 
-    // ---- GAP FOR ARROWS ----
-    let startOffset = this.arrowS ? 10 * Math.cos(Math.PI / 6) + 2 : 0;
-    let endOffset = this.arrowE ? 10 * Math.cos(Math.PI / 6) + 2 : 0;
-
-    if (startOffset + endOffset > length) {
-      const ratio = length / (startOffset + endOffset);
-      startOffset *= ratio;
-      endOffset *= ratio;
-    }
-
     // -------- TEXT METRICS --------
     const hasText = this.text && this.text.length > 0;
 
@@ -255,19 +245,15 @@ class PlainLine extends Line {
       };
 
       // ---- DRAW LINE WITH GAP ----
-      if (startOffset < gapStartDist) {
-        context.beginPath();
-        context.moveTo(p0.x + ux * startOffset, p0.y + uy * startOffset);
-        context.lineTo(gapStart.x, gapStart.y);
-        context.stroke();
-      }
+      context.beginPath();
+      context.moveTo(p0.x, p0.y);
+      context.lineTo(gapStart.x, gapStart.y);
+      context.stroke();
 
-      if (length - endOffset > gapEndDist) {
-        context.beginPath();
-        context.moveTo(gapEnd.x, gapEnd.y);
-        context.lineTo(p1.x - ux * endOffset, p1.y - uy * endOffset);
-        context.stroke();
-      }
+      context.beginPath();
+      context.moveTo(gapEnd.x, gapEnd.y);
+      context.lineTo(p1.x, p1.y);
+      context.stroke();
 
       // ---- DRAW TEXT ----
       context.save();
@@ -297,8 +283,8 @@ class PlainLine extends Line {
     } else {
       // ---- SIMPLE LINE (NO TEXT) ----
       context.beginPath();
-      context.moveTo(p0.x + ux * startOffset, p0.y + uy * startOffset);
-      context.lineTo(p1.x - ux * endOffset, p1.y - uy * endOffset);
+      context.moveTo(p0.x, p0.y);
+      context.lineTo(p1.x, p1.y);
       context.stroke();
     }
 

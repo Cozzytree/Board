@@ -599,14 +599,14 @@ const BoardProvider = ({
   }, []);
 
   /** Serialize all shapes in the store to localStorage */
-  const saveShapesToStorage = React.useMemo(() => debounce((board: Board) => {
-    try {
-      const serialized = serializeBoard(board);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(serialized));
-    } catch (err) {
-      console.error("Failed to save shapes to localStorage", err);
-    }
-  }, 200), [serializeBoard]);
+  // const saveShapesToStorage = React.useMemo(() => debounce((board: Board) => {
+  //   try {
+  //     const serialized = serializeBoard(board);
+  //     localStorage.setItem(STORAGE_KEY, JSON.stringify(serialized));
+  //   } catch (err) {
+  //     console.error("Failed to save shapes to localStorage", err);
+  //   }
+  // }, 200), [serializeBoard]);
 
   const saveStatStateToLocalStorage = (v: boolean) => {
     try {
@@ -689,7 +689,7 @@ const BoardProvider = ({
       redoStack.current.push(currentState);
       const prevState = undoStack.current[undoStack.current.length - 1];
       restoreShapesFromData(board, prevState);
-      saveShapesToStorage(board);
+      // saveShapesToStorage(board);
       isUndoing.current = false;
       setHistoryVersion((v) => v + 1);
     }
@@ -701,7 +701,7 @@ const BoardProvider = ({
       const nextState = redoStack.current.pop()!;
       undoStack.current.push(nextState);
       restoreShapesFromData(board, nextState);
-      saveShapesToStorage(board);
+      // saveShapesToStorage(board);
       isUndoing.current = false;
       setHistoryVersion((v) => v + 1);
     }
@@ -722,7 +722,7 @@ const BoardProvider = ({
       if (onShapesChangedRef.current) {
         onShapesChangedRef.current(newBoard);
       } else if (!hasInitialShapes) {
-        saveShapesToStorage(newBoard);
+        // saveShapesToStorage(newBoard);
       }
     }
 
@@ -816,7 +816,7 @@ const BoardProvider = ({
           if (onShapesChangedRef.current) {
             onShapesChangedRef.current(newBoard);
           } else if (!hasInitialShapes) {
-            saveShapesToStorage(newBoard);
+            // saveShapesToStorage(newBoard);
           }
         });
       }

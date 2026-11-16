@@ -46,7 +46,7 @@ class SelectionTool implements ToolInterface {
   // private snapLines: Shape[];
   private hoveredShape: Shape | null = null;
   private isDragging: boolean = false;
-  private isDragLocked: boolean = false;
+  // private isDragLocked: boolean = false;
   private textEdit: Shape | null = null;
   private isTextEditale: boolean = false;
   private dragThreshold = 2;
@@ -343,7 +343,7 @@ class SelectionTool implements ToolInterface {
         const textarea = el.querySelector("textarea") || (el.tagName === "TEXTAREA" ? el : null) as HTMLTextAreaElement | null;
         if (textarea && this.textEdit) {
           const value = textarea.value;
-          const originalOpacity = this.textEdit.opacity;
+          // const originalOpacity = this.textEdit.opacity;
           // Try to restore opacity if it was hidden, though commitAndClose in tryStartTextEdit handles this.
           // We will just force commit here.
           this.textEdit.setSilent({ text: value, opacity: 1 });
@@ -589,7 +589,7 @@ class SelectionTool implements ToolInterface {
 
         callback?.({ e: { x: p.x, y: p.y, target: [drag] } });
 
-        this.isDragLocked = true;
+        // this.isDragLocked = true;
         this.draggedShape = drag;
         // Initialize unsnapped position
         this.unsnappedPos = new Pointer({ x: drag.left, y: drag.top });
@@ -599,7 +599,7 @@ class SelectionTool implements ToolInterface {
       }
 
       if (this.resizableShape) {
-        this.isDragLocked = true;
+        // this.isDragLocked = true;
       }
 
       if (!this.draggedShape && !this.resizableShape) {
@@ -1062,7 +1062,7 @@ class SelectionTool implements ToolInterface {
     } else eventCb({ e: { x: p.x, y: p.y, target: null } });
 
     // Unlock drag on pointerup
-    this.isDragLocked = false;
+    // this.isDragLocked = false;
 
     this._board.render();
     this.clearOverlay();

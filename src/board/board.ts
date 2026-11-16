@@ -312,7 +312,7 @@ class Board implements BoardInterface {
     this.handlePointerDown = this.onmousedown.bind(this);
     this.handlePointerMove = this.onmousemove.bind(this);
     this.handlePointerUp = this.onmouseup.bind(this);
-    this.handleWheel = this.onWheelSmooth.bind(this);
+    this.handleWheel = this.onWheel.bind(this);
     this.handleDoubleClick = this.ondoubleclick.bind(this);
     this.handleTouchStart = this.ontouchstart.bind(this);
 
