@@ -92,8 +92,8 @@ export type ShapeProps = {
   stroke?: string;
   fill?: string;
   rotate?: number;
-  ctx: CanvasRenderingContext2D;
-  _board: Board;
+  ctx?: CanvasRenderingContext2D;
+  _board?: Board;
   strokeWidth?: number;
   scale?: number;
   flipX?: boolean;
